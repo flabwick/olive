@@ -166,6 +166,7 @@ The approved dependency manifest is in `llm/PHASE_0.md`. Anything not on that li
 - Call `supabase.from(...)` directly in a component, hook, or store
 - Call the AI API directly from a component
 - Hand-write SQL migration files (surface the need, let the human write or approve it)
+- Write a migration that creates a table without also enabling RLS and defining at least a basic `auth.uid() = user_id` policy in the same migration file. Every table needs a `user_id uuid references auth.users(id)` column for this policy to work. Once the first migration is written, update `llm/contracts/db.types.ts` to reflect this so all subsequent code codes against it naturally.
 - Rename or move a file imported by more than 3 other files without flagging it as a refactor task
 - Add a `TODO` comment and leave it — either implement it or open it as a named task in `llm/PHASE.md`
 

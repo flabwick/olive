@@ -1,0 +1,29 @@
+.pattern-bamboo {
+  background-image: url("data:image/svg+xml,%3Csvg width='8' height='32' viewBox='0 0 8 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='3' y='0' width='2' height='30' rx='1' fill='%23d4d1ca' opacity='0.4'/%3E%3Crect x='0' y='14' width='8' height='2' rx='1' fill='%23d4d1ca' opacity='0.3'/%3E%3C/svg%3E");
+  background-size: 8px 32px;
+}
+
+.pattern-plus {
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='9' y='4' width='2' height='12' rx='1' fill='%23d4d1ca' opacity='0.5'/%3E%3Crect x='4' y='9' width='12' height='2' rx='1' fill='%23d4d1ca' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 20px 20px;
+}
+
+.pattern-diagonal-lines {
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='0' y1='10' x2='10' y2='0' stroke='%23d4d1ca' stroke-width='1' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 10px 10px;
+}
+
+.pattern-diagonal-stripes {
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='0' y1='20' x2='20' y2='0' stroke='%23d4d1ca' stroke-width='3' opacity='0.3'/%3E%3C/svg%3E");
+  background-size: 20px 20px;
+}
+
+.pattern-rain {
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='20' viewBox='0 0 12 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='6' y1='0' x2='4' y2='10' stroke='%23d4d1ca' stroke-width='1' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 12px 20px;
+}
+
+.pattern-texture {
+  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23d4d1ca' opacity='0.4'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23d4d1ca' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 4px 4px;
+}

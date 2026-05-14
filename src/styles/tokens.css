@@ -1,0 +1,64 @@
+/* tokens.css — the only place CSS custom property values are set */
+
+:root {
+  /* Backgrounds */
+  --color-background-primary: #faf9f7;
+  --color-background-secondary: #f2f0ec;
+  --color-background-tertiary: #e8e5df;
+
+  /* Text */
+  --color-text-primary: #1a1916;
+  --color-text-secondary: #5c5a55;
+  --color-text-tertiary: #9c9a94;
+
+  /* Borders */
+  --color-border-primary: #d4d1ca;
+  --color-border-secondary: #e8e5df;
+  --color-border-tertiary: #f2f0ec;
+
+  /* Semantic */
+  --color-background-info: #e8f0fe;
+  --color-background-danger: #fce8e8;
+  --color-background-success: #e8f5e9;
+  --color-background-warning: #fef9e8;
+  --color-text-info: #1a56db;
+  --color-text-danger: #c62828;
+  --color-text-success: #2e7d32;
+  --color-text-warning: #f57f17;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Georgia', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Radius */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background-primary: #1a1916;
+    --color-background-secondary: #242320;
+    --color-background-tertiary: #2e2c28;
+
+    --color-text-primary: #f2f0ec;
+    --color-text-secondary: #a8a49c;
+    --color-text-tertiary: #5c5a55;
+
+    --color-border-primary: #3a3830;
+    --color-border-secondary: #2e2c28;
+    --color-border-tertiary: #242320;
+
+    --color-background-info: #1a2744;
+    --color-background-danger: #3b1212;
+    --color-background-success: #0f2e10;
+    --color-background-warning: #2e2200;
+    --color-text-info: #7ca7f8;
+    --color-text-danger: #f48a8a;
+    --color-text-success: #81c784;
+    --color-text-warning: #ffcc02;
+  }
+}

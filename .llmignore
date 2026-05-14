@@ -1,0 +1,27 @@
+# .llmignore
+# Files the IDE agent must never auto-index or load into context.
+# Mirror this in your IDE's ignore config (.cursorignore, etc.)
+
+node_modules/
+dist/
+.git/
+pnpm-lock.yaml
+*.lock
+
+# Generated files
+src/routeTree.gen.ts
+src/components/ui/
+llm/contracts/db.types.ts
+
+# Constants — loaded only when explicitly editing strings or config
+src/constants/copy.ts
+src/constants/errors.ts
+src/constants/config.ts
+src/constants/card-primitives.ts
+
+# DB migrations — human-reviewed only
+supabase/migrations/
+supabase/seed.sql
+
+# Test snapshots
+**/__snapshots__/
