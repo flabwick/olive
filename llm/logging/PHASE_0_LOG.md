@@ -99,6 +99,24 @@
 
 ---
 
+## Supabase project setup (manual, done outside agent)
+
+- [x] Supabase cloud project created
+- [x] `supabase init` — created `supabase/config.toml`
+- [x] `supabase link --project-ref <ref>` — local CLI linked to hosted project
+- [x] `supabase/` directory committed to Git
+- [x] GitHub integration prerequisites in place — Supabase can watch repo's `supabase/` directory for migrations and auto-deploy to production on merge
+
+**Notes:**
+- Working directory for GitHub integration is `.` (repo root), since `supabase/` sits at root
+- `migrations/` folder does not exist yet — Supabase CLI creates it on first `supabase migration new <name>`
+- `db.types.ts` is still the Phase 0 stub with empty tables — real types generated after first migration via `supabase gen types typescript --local > llm/contracts/db.types.ts`
+- No real schema introduced in Phase 0; first migration comes with the Phase introducing persistence
+
+**Current Supabase state:** project connected, repo prepared for migration-based deployment, no schema yet.
+
+---
+
 ## TypeScript verification
 
 ```
@@ -122,3 +140,5 @@ pnpm tsc --noEmit
 - 2026-05-14: PHASE_0.md updated with all boxes checked
 - 2026-05-14: PHASE.md updated to Phase 1 (blocked on SPEC.md)
 - 2026-05-14: Phase 0 fully verified and closed
+- 2026-05-15: Supabase cloud project created, CLI linked, supabase/ committed, GitHub integration prerequisites complete
+- 2026-05-15: pnpm dev confirmed rendering "Board: demo" — Phase 0 done condition met in full

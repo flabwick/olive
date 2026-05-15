@@ -30,6 +30,9 @@ All tasks complete. See `llm/logging/PHASE_0_LOG.md` for full execution log.
 Verification:
 - `pnpm tsc --noEmit` → exit 0
 - `pnpm test` → exit 0 (no test files, pass-with-no-tests)
+- `pnpm dev` → renders "Board: demo" at `/board/demo` ✓
+- Supabase cloud project created, CLI linked, `supabase/` committed to Git ✓
+- GitHub integration prerequisites complete (Supabase watching repo root) ✓
 
 ---
 
