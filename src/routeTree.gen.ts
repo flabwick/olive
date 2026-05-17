@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './app/routes/__root'
 import { Route as VaultRouteImport } from './app/routes/vault'
+import { Route as DevRouteImport } from './app/routes/dev'
 import { Route as IndexRouteImport } from './app/routes/index'
+import { Route as DevPlaygroundRouteImport } from './app/routes/dev.playground'
 import { Route as BoardBoardIdRouteImport } from './app/routes/board.$boardId'
 
 const VaultRoute = VaultRouteImport.update({
@@ -18,10 +20,20 @@ const VaultRoute = VaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevRoute = DevRouteImport.update({
+  id: '/dev',
+  path: '/dev',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DevPlaygroundRoute = DevPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => DevRoute,
 } as any)
 const BoardBoardIdRoute = BoardBoardIdRouteImport.update({
   id: '/board/$boardId',
@@ -31,30 +43,43 @@ const BoardBoardIdRoute = BoardBoardIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dev': typeof DevRouteWithChildren
   '/vault': typeof VaultRoute
   '/board/$boardId': typeof BoardBoardIdRoute
+  '/dev/playground': typeof DevPlaygroundRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dev': typeof DevRouteWithChildren
   '/vault': typeof VaultRoute
   '/board/$boardId': typeof BoardBoardIdRoute
+  '/dev/playground': typeof DevPlaygroundRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dev': typeof DevRouteWithChildren
   '/vault': typeof VaultRoute
   '/board/$boardId': typeof BoardBoardIdRoute
+  '/dev/playground': typeof DevPlaygroundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/vault' | '/board/$boardId'
+  fullPaths: '/' | '/dev' | '/vault' | '/board/$boardId' | '/dev/playground'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/vault' | '/board/$boardId'
-  id: '__root__' | '/' | '/vault' | '/board/$boardId'
+  to: '/' | '/dev' | '/vault' | '/board/$boardId' | '/dev/playground'
+  id:
+    | '__root__'
+    | '/'
+    | '/dev'
+    | '/vault'
+    | '/board/$boardId'
+    | '/dev/playground'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DevRoute: typeof DevRouteWithChildren
   VaultRoute: typeof VaultRoute
   BoardBoardIdRoute: typeof BoardBoardIdRoute
 }
@@ -68,12 +93,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VaultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev': {
+      id: '/dev'
+      path: '/dev'
+      fullPath: '/dev'
+      preLoaderRoute: typeof DevRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dev/playground': {
+      id: '/dev/playground'
+      path: '/playground'
+      fullPath: '/dev/playground'
+      preLoaderRoute: typeof DevPlaygroundRouteImport
+      parentRoute: typeof DevRoute
     }
     '/board/$boardId': {
       id: '/board/$boardId'
@@ -85,8 +124,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DevRouteChildren {
+  DevPlaygroundRoute: typeof DevPlaygroundRoute
+}
+
+const DevRouteChildren: DevRouteChildren = {
+  DevPlaygroundRoute: DevPlaygroundRoute,
+}
+
+const DevRouteWithChildren = DevRoute._addFileChildren(DevRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DevRoute: DevRouteWithChildren,
   VaultRoute: VaultRoute,
   BoardBoardIdRoute: BoardBoardIdRoute,
 }

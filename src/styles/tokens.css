@@ -1,12 +1,12 @@
 /* tokens.css — the only place CSS custom property values are set */
 
 :root {
-  /* Backgrounds */
+  /* Backgrounds — warm parchment / linen / oak */
   --color-background-primary: #faf9f7;
   --color-background-secondary: #f2f0ec;
   --color-background-tertiary: #e8e5df;
 
-  /* Text */
+  /* Text — espresso and warm charcoal, never pure black */
   --color-text-primary: #1a1916;
   --color-text-secondary: #5c5a55;
   --color-text-tertiary: #9c9a94;
@@ -16,49 +16,47 @@
   --color-border-secondary: #e8e5df;
   --color-border-tertiary: #f2f0ec;
 
-  /* Semantic */
-  --color-background-info: #e8f0fe;
-  --color-background-danger: #fce8e8;
-  --color-background-success: #e8f5e9;
-  --color-background-warning: #fef9e8;
-  --color-text-info: #1a56db;
-  --color-text-danger: #c62828;
-  --color-text-success: #2e7d32;
-  --color-text-warning: #f57f17;
+  /* Heritage accents — amber, terracotta, aubergine, teal (never neon) */
+  --color-brand-amber: #b87333;
+  --color-brand-terracotta: #b5522a;
+  --color-brand-aubergine: #5c3361;
+  --color-brand-teal: #2e7a6c;
+
+  /* Semantic — heritage-toned, not generic web primary colours */
+  --color-background-info: #e4f0ee;
+  --color-background-danger: #f5ebe5;
+  --color-background-success: #e8f0e5;
+  --color-background-warning: #f7eed8;
+  --color-text-info: #2e7a6c;
+  --color-text-danger: #b5522a;
+  --color-text-success: #3a6835;
+  --color-text-warning: #b87333;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-serif: 'Georgia', serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-sans:  'Inter', system-ui, sans-serif;   /* UI chrome, labels, buttons */
+  --font-serif: 'Literata', Georgia, serif;        /* Card text content, wiki entries */
+  --font-mono:  'JetBrains Mono', monospace;       /* Code, URLs, numeric fields */
 
   /* Radius */
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
+
+  /* Shadows — flat warm offset, no blur (layered paper / stacked leather) */
+  --shadow-sm:   1px 1px 0px var(--color-border-primary);
+  --shadow-md:   2px 2px 0px var(--color-border-primary);
+  --shadow-card: 3px 3px 0px var(--color-border-primary);
+
+  /* Terminal / code block surface */
+  --color-code-bg:   #1f1d1a;
+  --color-code-text: #e8e4dc;
+
+  /* Card sizing */
+  --card-width: 360px;
+  --card-min-height: 120px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background-primary: #1a1916;
-    --color-background-secondary: #242320;
-    --color-background-tertiary: #2e2c28;
-
-    --color-text-primary: #f2f0ec;
-    --color-text-secondary: #a8a49c;
-    --color-text-tertiary: #5c5a55;
-
-    --color-border-primary: #3a3830;
-    --color-border-secondary: #2e2c28;
-    --color-border-tertiary: #242320;
-
-    --color-background-info: #1a2744;
-    --color-background-danger: #3b1212;
-    --color-background-success: #0f2e10;
-    --color-background-warning: #2e2200;
-    --color-text-info: #7ca7f8;
-    --color-text-danger: #f48a8a;
-    --color-text-success: #81c784;
-    --color-text-warning: #ffcc02;
-  }
-}
+/* Dark mode: deferred to Phase 10.
+   Add @media (prefers-color-scheme: dark) { } block here.
+   All values reference CSS custom properties so retrofitting this is additive. */

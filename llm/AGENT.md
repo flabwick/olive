@@ -39,6 +39,7 @@ Architecture decision log: `llm/DECISIONS.md`
 - The single most relevant contract file for the current task
 
 ### Load only when directly required
+- `llm/STYLING.md` — when building or visually reviewing any component
 - `src/stores/board.store.ts` — when writing hooks or components that read/write board state
 - `src/stores/ui.store.ts` — when writing anything that touches overlay, selection, or panel state
 - `src/lib/supabase/client.ts` — when writing any Supabase query function
@@ -51,6 +52,7 @@ Architecture decision log: `llm/DECISIONS.md`
 - `src/constants/card-primitives.ts` — load only when editing process card definitions
 - `supabase/migrations/` — load only when explicitly asked to inspect a migration
 - `src/components/ui/` — shadcn/ui generated files, never read
+- `src/dev/` — playground files, never needed in feature sessions
 - Any `*.lock` file, `node_modules/`, `dist/`
 
 ### The .llmignore rule
@@ -98,7 +100,70 @@ All user-facing strings, error messages, and static configuration live in `src/c
 
 ---
 
-## 5. Coding rules
+## 5. Component discipline
+
+Before creating any new UI component, check `llm/COMPONENTS.md`.
+
+If a component that serves the same purpose already exists: use it, extend it,
+or compose it. Do not create a parallel implementation.
+
+**Shared component rule:** A component belongs in `src/components/ui/` or
+`src/primitives/` only if it is used in two or more distinct places.
+Single-use components live inside their feature folder and are not listed in COMPONENTS.md.
+
+After creating any shared component, in the same response:
+1. Add it to `llm/COMPONENTS.md`
+2. Create a playground entry in `src/dev/entries/`
+3. Add the entry to the `entries` array in `PlaygroundShell.tsx` and add a card to `PlaygroundIndex.tsx`
+
+See `llm/PLAYGROUND_RULES.md` for playground rules.
+
+---
+
+## 6. Styling rules
+
+Olive follows a **refined neo-brutalism** aesthetic: structural, warm, and material-aware. Full reference: `llm/STYLING.md`. The rules below are the actionable subset that governs every component.
+
+### Palette
+- **Never use pure black.** All text and borders use warm espresso/charcoal tones via CSS tokens.
+- **Backgrounds** are warm parchment / linen: `--color-background-primary/secondary/tertiary`.
+- **Heritage accents** for interactive states, emphasis, and CTAs — not generic primaries:
+  - `--color-brand-amber` — buttons, highlights, active states
+  - `--color-brand-terracotta` — destructive actions, warnings
+  - `--color-brand-aubergine` — selected states, premium emphasis
+  - `--color-brand-teal` — info states, links, secondary CTAs
+- **Semantic tokens** (`--color-text-info/danger/success/warning`, `--color-background-info/…`) are already heritage-toned in `tokens.css`. Use them — do not override with standard web primaries.
+
+### Borders
+- **Default / primary variants:** `2px solid var(--color-text-secondary)` — warm charcoal. This is the "thick stock paper" weight described in the styling guide.
+- **Ghost / muted / secondary variants:** `1px solid var(--color-border-primary)`.
+- **Radius:** `--border-radius-md` (8px) as default. Use `--border-radius-sm` (4px) for tight inline elements (chips, badges, tags).
+
+### Shadows
+- Use `--shadow-sm`, `--shadow-md`, or `--shadow-card` for depth — **flat warm offset, no blur radius**.
+- These suggest stacked paper or leather, not floating glass. Cards and raised panels use `--shadow-card`.
+- Press / active states: compress shadow toward zero and shift fill slightly. Never invert colours harshly.
+
+### Typography
+- `--font-sans` for **all UI chrome**: labels, buttons, nav, captions, metadata.
+- `--font-serif` (Literata) for **content areas only**: card body text, wiki entries, prose paragraphs.
+- `--font-mono` for code blocks, URLs, and numeric fields.
+- Section labels and archive-style metadata: `text-transform: uppercase; letter-spacing: 0.08em; font-size: ~0.75rem`.
+
+### Motion (framer-motion is installed)
+- **Entries:** controlled spring with slight overshoot — quick, weighted, like a well-oiled drawer closing.
+- **Hover / press:** shift fill slightly, compress shadow, add subtle warm outline glow. No harsh inversions or colour flips.
+- **Exits:** ease-in fade or slide. Never instant disappear.
+
+### What to avoid
+- Hardcoded colour values in component files — tokens only
+- `box-shadow` with blur radius — use flat offset shadows from the token set
+- Pure white (`#fff`) or neutral grey (`#ccc`, `gray-*`) as any surface — use warm parchment tokens
+- Neon or saturated accents — every colour decision should feel heritage-toned and material
+
+---
+
+## 7. Coding rules
 
 1. **TypeScript strict mode. No `any`. No `as unknown as X`.** Use the contracts. If a type isn't in the contracts yet, propose a contract update as a separate step.
 2. **Zod for all external data.** API responses, Supabase rows, form values, and AI responses are all validated through a Zod schema before use. Schemas live alongside the file that uses them, not in a separate schemas folder.
@@ -109,7 +174,7 @@ All user-facing strings, error messages, and static configuration live in `src/c
 
 ---
 
-## 6. Diff format
+## 8. Diff format
 
 When modifying an existing file, use **unified diff format**. Never rewrite the full file when a diff will do.
 
@@ -138,7 +203,7 @@ When creating a new file, state the full path on the first line as a comment:
 
 ---
 
-## 7. Scope discipline
+## 9. Scope discipline
 
 **Only touch files required for the current task.** If a task reveals a dependency on a file outside its immediate scope, list that dependency and ask before touching it.
 
@@ -148,7 +213,7 @@ When you add a string to `constants/copy.ts` or `constants/errors.ts` as a side 
 
 ---
 
-## 8. Dependency rule
+## 10. Dependency rule
 
 **Do not add a new npm package without listing it and getting confirmation first.** When proposing a new dependency, include:
 - Package name and version
@@ -159,7 +224,7 @@ The approved dependency manifest is in `llm/PHASE_0.md`. Anything not on that li
 
 ---
 
-## 9. Never do
+## 11. Never do
 
 - Modify any file in `llm/contracts/` as a side effect of feature work
 - Inline user-facing strings in components
@@ -172,7 +237,7 @@ The approved dependency manifest is in `llm/PHASE_0.md`. Anything not on that li
 
 ---
 
-## 10. Response format
+## 12. Response format
 
 Structure every coding response as:
 

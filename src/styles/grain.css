@@ -1,5 +1,6 @@
 .grain {
   position: relative;
+  overflow: hidden;
 }
 
 .grain::after {

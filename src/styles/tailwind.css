@@ -1,1 +1,119 @@
 @import "tailwindcss";
+
+/* ─── Olive → shadcn / Tailwind utility bridge ───────────────────────────────
+   shadcn components reference Tailwind utilities like bg-primary, text-muted-
+   foreground, border-input, etc. In Tailwind v4 these map to --color-* CSS
+   variables defined in @theme. This block maps Olive's heritage palette to
+   those expected names. Values are kept in sync with tokens.css.
+   ──────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Surfaces */
+  --color-background:             #faf9f7;
+  --color-foreground:             #1a1916;
+  --color-card:                   #f2f0ec;
+  --color-card-foreground:        #1a1916;
+  --color-popover:                #faf9f7;
+  --color-popover-foreground:     #1a1916;
+
+  /* Primary — copper amber */
+  --color-primary:                #b87333;
+  --color-primary-foreground:     #faf9f7;
+
+  /* Secondary — warm linen */
+  --color-secondary:              #e8e5df;
+  --color-secondary-foreground:   #1a1916;
+
+  /* Muted — one tier darker than secondary so skeletons/tab bars are visible */
+  --color-muted:                  #e8e5df;
+  --color-muted-foreground:       #5c5a55;
+
+  /* Accent — matches secondary */
+  --color-accent:                 #e8e5df;
+  --color-accent-foreground:      #1a1916;
+
+  /* Destructive — terracotta */
+  --color-destructive:            #b5522a;
+  --color-destructive-foreground: #faf9f7;
+
+  /* Chrome */
+  --color-border:                 #d4d1ca;
+  --color-input:                  #d4d1ca;
+  --color-ring:                   #b87333;
+}
+
+/* ─── Chip ───────────────────────────────────────────────────────────────────
+   Token-based chip styles defined here so CSS custom properties resolve
+   correctly without relying on Tailwind arbitrary-value class generation.
+   ──────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-family: var(--font-sans);
+    border-radius: var(--border-radius-sm);
+    line-height: 1.5;
+    user-select: none;
+    transition: box-shadow 0.06s ease, background-color 0.1s ease, border-color 0.1s ease;
+  }
+
+  .chip-default {
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border: 2px solid var(--color-text-secondary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chip-default:hover {
+    background-color: var(--color-background-tertiary);
+    box-shadow: none;
+  }
+
+  .chip-muted {
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .chip-muted:hover {
+    border-color: var(--color-text-secondary);
+    color: var(--color-text-primary);
+  }
+}
+
+/* ─── Button solidity ────────────────────────────────────────────────────────
+   Filled buttons get a 2px warm-charcoal offset shadow so they read as raised
+   objects sitting on the canvas. Outline buttons get a lighter version.
+   Ghost and link variants are intentionally excluded — no shadow, no lift.
+
+   Press: the element translates exactly into the shadow position and the shadow
+   is removed, giving a tactile "stamp into paper" click feel.
+   ──────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  /* No focus ring on text inputs — border change on focus is sufficient */
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Filled button lift */
+  button[class~="bg-primary"],
+  button[class~="bg-secondary"],
+  button[class~="bg-destructive"] {
+    box-shadow: 2px 2px 0 var(--color-text-secondary);
+    font-weight: 600;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.15s ease;
+  }
+
+  /* Press: slide into shadow, shadow disappears */
+  button[class~="bg-primary"]:not(:disabled):active,
+  button[class~="bg-secondary"]:not(:disabled):active,
+  button[class~="bg-destructive"]:not(:disabled):active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+}
