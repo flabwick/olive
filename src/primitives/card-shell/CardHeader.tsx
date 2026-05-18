@@ -7,7 +7,7 @@ import {
 } from '@phosphor-icons/react'
 
 export interface CardHeaderProps {
-  cardType: 'content' | 'process' | 'container'
+  cardType: 'content' | 'process' | 'container' | 'transient'
   typeLabel: string
   title: string
   onTitleChange: (title: string) => void

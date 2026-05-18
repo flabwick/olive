@@ -11,7 +11,7 @@ const APPROX_HEADER_H = 36
 const RESIZE_HANDLE_H = 10
 
 export interface CardShellProps {
-  cardType: 'content' | 'process' | 'container'
+  cardType: 'content' | 'process' | 'container' | 'transient'
   typeLabel: string
   title: string
   onTitleChange: (title: string) => void

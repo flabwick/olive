@@ -55,6 +55,7 @@
   /* Card sizing */
   --card-width: 360px;
   --card-min-height: 120px;
+  --container-card-width: 520px;
 }
 
 /* Dark mode: deferred to Phase 10.

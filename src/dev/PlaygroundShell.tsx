@@ -12,6 +12,11 @@ import { OutputHistoryEntry } from './entries/output-history'
 import { CardLinkPickerEntry } from './entries/card-link-picker'
 import { FileViewerEntry } from './entries/file-viewer'
 import { CardMentionEntry } from './entries/card-mention'
+import { ContentCardEntry } from './entries/content-card'
+import { ContainerCardEntry } from './entries/container-card'
+import { ProcessCardEntry } from './entries/process-card'
+import { TransientCardEntry } from './entries/transient-card'
+import { StreamEntry } from './entries/stream'
 
 type EntryId =
   | 'tokens'
@@ -25,6 +30,11 @@ type EntryId =
   | 'card-link-picker'
   | 'file-viewer'
   | 'card-mention'
+  | 'content-card'
+  | 'container-card'
+  | 'process-card'
+  | 'transient-card'
+  | 'stream'
 
 interface Entry {
   id: EntryId
@@ -34,20 +44,25 @@ interface Entry {
 }
 
 const entries: Entry[] = [
-  { id: 'tokens',        label: 'Tokens',        group: 'Foundations', Component: TokensEntry },
-  { id: 'grain-patterns',label: 'Grain & Patterns',group: 'Foundations', Component: GrainPatternsEntry },
-  { id: 'shadcn-atoms',  label: 'Shadcn Atoms',  group: 'Foundations', Component: ShadcnAtomsEntry },
-  { id: 'chip',          label: 'Chip',          group: 'Components',  Component: ChipEntry },
-  { id: 'field',         label: 'Field',         group: 'Primitives',  Component: FieldEntry },
-  { id: 'card-shell',    label: 'CardShell',     group: 'Primitives',  Component: CardShellEntry },
-{ id: 'overlay-panel', label: 'OverlayPanel',  group: 'Primitives',  Component: OverlayPanelEntry },
-  { id: 'output-history',label: 'OutputHistory', group: 'Primitives',  Component: OutputHistoryEntry },
-  { id: 'card-link-picker', label: 'CardLinkPicker', group: 'Primitives', Component: CardLinkPickerEntry },
-  { id: 'file-viewer',      label: 'FileViewer',      group: 'Primitives', Component: FileViewerEntry },
-  { id: 'card-mention',     label: 'CardMentionInput', group: 'Primitives', Component: CardMentionEntry },
+  { id: 'tokens',          label: 'Tokens',           group: 'Foundations', Component: TokensEntry },
+  { id: 'grain-patterns',  label: 'Grain & Patterns',  group: 'Foundations', Component: GrainPatternsEntry },
+  { id: 'shadcn-atoms',    label: 'Shadcn Atoms',      group: 'Foundations', Component: ShadcnAtomsEntry },
+  { id: 'chip',            label: 'Chip',              group: 'Components',  Component: ChipEntry },
+  { id: 'field',           label: 'Field',             group: 'Primitives',  Component: FieldEntry },
+  { id: 'card-shell',      label: 'CardShell',         group: 'Primitives',  Component: CardShellEntry },
+  { id: 'overlay-panel',   label: 'OverlayPanel',      group: 'Primitives',  Component: OverlayPanelEntry },
+  { id: 'output-history',  label: 'OutputHistory',     group: 'Primitives',  Component: OutputHistoryEntry },
+  { id: 'card-link-picker',label: 'CardLinkPicker',    group: 'Primitives',  Component: CardLinkPickerEntry },
+  { id: 'file-viewer',     label: 'FileViewer',        group: 'Primitives',  Component: FileViewerEntry },
+  { id: 'card-mention',    label: 'CardMentionInput',  group: 'Primitives',  Component: CardMentionEntry },
+  { id: 'content-card',    label: 'ContentCard',       group: 'Cards',       Component: ContentCardEntry },
+  { id: 'container-card',  label: 'ContainerCard',     group: 'Cards',       Component: ContainerCardEntry },
+  { id: 'process-card',    label: 'ProcessCard',       group: 'Cards',       Component: ProcessCardEntry },
+  { id: 'transient-card',  label: 'TransientCard',     group: 'Cards',       Component: TransientCardEntry },
+  { id: 'stream',          label: 'Stream',            group: 'Stream',      Component: StreamEntry },
 ]
 
-const GROUPS = ['Foundations', 'Components', 'Primitives'] as const
+const GROUPS = ['Foundations', 'Components', 'Primitives', 'Cards', 'Stream'] as const
 
 export function PlaygroundShell() {
   const [activeId, setActiveId] = React.useState<EntryId | undefined>(undefined)

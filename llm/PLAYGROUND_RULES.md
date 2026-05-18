@@ -22,6 +22,13 @@ before being integrated into any feature.
    - `src/styles/`
    They never import from `src/features/`, `src/stores/`, or `src/lib/`.
 
+   **Exception — store-connected entries (Phase 3+):** Entries that demonstrate
+   store-connected feature components (`content-card`, `container-card`,
+   `process-card`, `transient-card`, `stream`) are permitted to import from
+   `src/features/` and `src/stores/`. These entries seed the board store with
+   demo data via a `<Seeder>` component and render the live component from the
+   store. They remain playground-only and must not be imported by real app code.
+
 4. All props in entries are hardcoded.
    Use realistic-looking fake data written inline — no generated data, no store reads.
    Callbacks use `console.log` or are no-ops.

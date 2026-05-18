@@ -25,6 +25,7 @@ export type FieldValue = string | number | Date | URL | FieldLink | File | null
 export interface BaseCard {
   id: string
   type: CardType
+  title: string
   streamId: string
   boardId: string
   position: number
@@ -38,10 +39,15 @@ export interface ContentCard extends BaseCard {
   value: FieldValue
 }
 
+export interface ContainerTab {
+  id: string
+  label: string
+  childIds: string[]
+}
+
 export interface ContainerCard extends BaseCard {
   type: 'container'
-  childIds: string[]
-  label: string | null
+  tabs: ContainerTab[]
 }
 
 export interface ProcessCardOutput {

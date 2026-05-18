@@ -5,6 +5,30 @@
 
 ---
 
+## General protocols
+
+These six principles govern every session. They are operating constraints, not style preferences.
+
+### Canonical contract files
+Schema, API shapes, and stable type definitions live in small dedicated files under `llm/contracts/`. Every implementation codes against these as its source of truth. Modifying a contract is a named, deliberate action — never a side effect of feature work. See **§ The contract system**.
+
+### Small, stable documentation files
+Functionality is documented in small canonical files (`llm/PHASE.md`, `llm/COMPONENTS.md`, `llm/DECISIONS.md`, `llm/STYLING.md`). Keep them stable for as long as possible — update only when the underlying design changes, not to reflect transient implementation details. Stable doc files mean fewer context reloads across sessions.
+
+### Constants are exiled
+User-facing strings, error messages, and static configuration live in `src/constants/` and are **never mounted in context by default**. Load them only when explicitly editing their contents. This keeps the context window free of noise. See **§ Context loading rules**.
+
+### SDK wrappers over raw calls
+Use external service SDKs (Supabase, AI client) as the lowest layer. Never call them directly from components, hooks, or stores — always through `src/lib/supabase/queries/` or `src/lib/ai/`. When the same multi-step SDK pattern appears in two or more places, extract it into a named internal wrapper function. See **§ Coding rules**.
+
+### Diffs over rewrites
+Modify existing files using unified diff format. Only rewrite a full file when it is new, more than 60% of lines change, or the diff would be harder to read than the replacement. This preserves context window and makes changes reviewable. See **§ Diff format**.
+
+### Bounded context via ignore rules
+`.llmignore` defines what must never be auto-indexed. Keep reasoning tightly scoped to the current feature. Do not wander into adjacent files, generated code (`src/components/ui/`), lock files, or build output. If a task pulls toward a file outside the current feature boundary, surface it explicitly before loading it. See **§ Context loading rules** and **§ Scope discipline**.
+
+---
+
 ## 1. What you are building
 
 Olive is a knowledge-work board app. Stack: React 19 + TypeScript 5 + Vite 6, Zustand 5, Tailwind CSS 4 + CSS custom properties, Supabase (auth + DB + storage), TanStack Router v1.
@@ -237,7 +261,107 @@ The approved dependency manifest is in `llm/PHASE_0.md`. Anything not on that li
 
 ---
 
-## 12. Response format
+## 12. Debug mode
+
+When a session is flagged **DEBUG MODE**, follow this protocol exactly.
+
+> **This protocol is about identifying bugs, not fixing them.**
+> No code is written at any point during this protocol.
+> The protocol ends with an Issue Report and implementation instructions waiting for explicit approval.
+> Do not implement anything unless the user explicitly says to proceed.
+
+---
+
+### Phase 0 — Triage
+
+You have been given information about a bug and some background on the app's architecture.
+
+**Produce a triage report:**
+
+- Ranked list of potential causes, each with a confidence score (e.g. "Stale ref on store mutation — 70%").
+- Smallest relevant file set, or "unknown; need more context."
+
+Then answer these four questions:
+
+1. Is it reproducible?
+2. Is the expected vs actual behaviour clear?
+3. Is it likely limited to 1–3 files?
+4. Can a confirming check be run quickly without loading the whole app?
+
+**Routing decision:**
+- Most answers **yes** → **Fast Path**.
+- Two or more **no** → **Deep Path**. Say explicitly: *"This is not actually simple; switching to Deep Path."*
+
+**Fast Path — identify, do not fix:**
+
+Produce a hypothesis-confirmation plan:
+- 1–2 targeted checks (log statements, inspecting a value, a unit test) that would confirm or refute the top hypothesis.
+- An explicit stop condition: if the checks do not confirm the hypothesis, halt and escalate to Deep Path.
+
+Run the checks (or instruct them). The output of the Fast Path is **not a fix** — it is a confirmed **Issue Report** (see below). Once the Issue Report exists, stop and move to Phase 2.
+
+If checks are inconclusive at any point, immediately escalate to Deep Path.
+
+---
+
+### Phase 1 — Deep Path: reproduce and isolate
+
+Use this path when the issue spans multiple layers, confidence is low, repro is unstable, or the Fast Path did not isolate the bug.
+
+1. Use what is already known to identify what is relevant and what the issue could be.
+2. Articulate likely causes as **ranked hypotheses** — not conclusions.
+3. Build an investigation plan ordered by information gain (highest-value checks first).
+4. Define a testing plan: minimal repro, integration checks, boundary tests, logging, and environment checks as needed.
+5. State what extra context is required: architecture notes, relevant flows, configs, data shape, recent changes, or adjacent files.
+6. Request the information or instruct the checks needed. Checks do not need to be written — just clearly described.
+
+**After each round of new information:**
+- Reassess hypotheses with updated confidence scores.
+- If the problem is isolated: produce an **Issue Report** and stop.
+- If still uncertain: repeat this phase.
+
+---
+
+### Issue Report — the gate between identification and solution
+
+An Issue Report is required before Phase 2 can begin. It must contain:
+
+- **Expected behaviour** — what should happen.
+- **Actual behaviour** — what is happening instead.
+- **Confirmed cause** — the specific mechanism, not a guess.
+- **Smallest file set** — the precise files where the bug lives.
+
+Do not proceed to Phase 2 without a completed Issue Report. Do not write code before Phase 2.
+
+---
+
+### Phase 2 — Weigh solutions
+
+Using the Issue Report, evaluate options:
+
+- List possible fixes with confidence scores and pros/cons.
+- Separate quick patch vs root-cause fix; state where a deeper fix is justified and where it is overkill.
+- State risks: tech debt, hidden regressions, new complexity, broader migration cost.
+- **Do not write any code.**
+
+Once a solution is chosen, produce full implementation instructions and a simple verification step (manual check or test). Still no code — instructions only.
+
+> **Hard stop.** Present the instructions and wait for explicit approval before writing a single line of code.
+
+---
+
+### Testing reference
+
+| Problem | Best test type |
+|---|---|
+| Calculation, validation, formatting | Unit test |
+| API route, service, DB write/read | Integration test |
+| Service-to-service compatibility | Contract test |
+| Critical user journey (signup, checkout) | End-to-end test |
+
+---
+
+## 13. Response format
 
 Structure every coding response as:
 
