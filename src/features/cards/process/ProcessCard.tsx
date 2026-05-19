@@ -72,6 +72,7 @@ export function ProcessCard({
   return (
     <CardShell
       cardType="process"
+      processSubtype={card.primitive}
       typeLabel={card.primitive.charAt(0).toUpperCase() + card.primitive.slice(1)}
       title={card.title}
       onTitleChange={handleTitleChange}

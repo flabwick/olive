@@ -2,16 +2,17 @@
 import * as React from 'react'
 import { motion } from 'framer-motion'
 import { ArrowsClockwise, MagicWand, SlidersHorizontal } from '@phosphor-icons/react'
-import { CardHeader } from './CardHeader'
+import { CardHeader, getCardHeaderBg, isCardHeaderDark } from './CardHeader'
+import type { ProcessPrimitive } from '../../../llm/contracts/card.types'
 
 type FlipMode = 'none' | 'back' | 'edit'
 
-const MIN_HEIGHT = 120  // enforced minimum card height in px
-const APPROX_HEADER_H = 36
-const RESIZE_HANDLE_H = 10
+const MIN_HEIGHT = 120
+const RESIZE_HANDLE_H = 8
 
 export interface CardShellProps {
   cardType: 'content' | 'process' | 'container' | 'transient'
+  processSubtype?: ProcessPrimitive
   typeLabel: string
   title: string
   onTitleChange: (title: string) => void
@@ -28,6 +29,8 @@ export interface CardShellProps {
 }
 
 // ─── Resize handle ────────────────────────────────────────────────────────────
+// The indicator bar is absolutely positioned 3px from the bottom of the handle
+// zone so it sits consistently at the card's bottom edge regardless of content height.
 
 function ResizeHandle({ onMouseDown }: { onMouseDown: (e: React.MouseEvent) => void }) {
   const [hovered, setHovered] = React.useState(false)
@@ -39,48 +42,32 @@ function ResizeHandle({ onMouseDown }: { onMouseDown: (e: React.MouseEvent) => v
       style={{
         height: `${RESIZE_HANDLE_H}px`,
         cursor: 'ns-resize',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        position: 'relative',
         flexShrink: 0,
         userSelect: 'none',
       }}
     >
       <div style={{
-        width: '24px',
+        position: 'absolute',
+        bottom: 3,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: hovered ? '36px' : '26px',
         height: '2px',
         borderRadius: '1px',
         background: hovered ? 'var(--color-text-tertiary)' : 'var(--color-border-primary)',
-        transition: 'background 0.15s',
+        transition: 'background 0.15s, width 0.15s ease',
       }} />
     </div>
   )
 }
 
 // ─── Back face shared header ──────────────────────────────────────────────────
+// Computed per-render inside CardShell to match the card's header color scheme.
 
-const BACK_HEADER_STYLE: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '0.5rem 0.625rem',
-  borderBottom: '1px solid var(--color-border-primary)',
-  background: 'var(--color-background-tertiary)',
-  borderRadius: 'var(--border-radius-md) var(--border-radius-md) 0 0',
-  minHeight: '2.25rem',
-  flexShrink: 0,
-}
-
-const BACK_LABEL_STYLE: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)',
-  fontSize: '0.625rem',
-  fontWeight: 700,
-  letterSpacing: '0.1em',
-  textTransform: 'uppercase',
-  color: 'var(--color-text-tertiary)',
-}
-
-function BackFlipBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+function BackFlipBtn({ onClick, dark, children }: { onClick: () => void; dark?: boolean; children: React.ReactNode }) {
+  const restColor  = dark ? 'rgba(255,255,255,0.45)' : 'var(--color-text-tertiary)'
+  const hoverColor = dark ? 'rgba(255,255,255,0.9)'  : 'var(--color-text-secondary)'
   return (
     <button
       onClick={onClick}
@@ -89,10 +76,10 @@ function BackFlipBtn({ onClick, children }: { onClick: () => void; children: Rea
         background: 'none', border: 'none',
         padding: '0.125rem 0.25rem', cursor: 'pointer',
         fontFamily: 'var(--font-sans)', fontSize: '0.6875rem', fontWeight: 600,
-        color: 'var(--color-text-tertiary)', transition: 'color 0.1s',
+        color: restColor, transition: 'color 0.1s',
       }}
-      onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-secondary)')}
-      onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-tertiary)')}
+      onMouseEnter={e => (e.currentTarget.style.color = hoverColor)}
+      onMouseLeave={e => (e.currentTarget.style.color = restColor)}
     >
       <ArrowsClockwise size={13} weight="bold" />
       {children}
@@ -103,7 +90,7 @@ function BackFlipBtn({ onClick, children }: { onClick: () => void; children: Rea
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function CardShell({
-  cardType, typeLabel, title, onTitleChange,
+  cardType, processSubtype, typeLabel, title, onTitleChange,
   front, back, editFields,
   onClose, onRun, onSave, onEdit,
   isDragging, dragHandleProps, className,
@@ -116,12 +103,9 @@ export function CardShell({
   const [manualHeight, setManualHeight] = React.useState<number | null>(null)
 
   const outerRef = React.useRef<HTMLDivElement>(null)
+  const faceRef  = React.useRef<HTMLDivElement>(null)
+  const bodyRef  = React.useRef<HTMLDivElement>(null)
   const isFlipped = flipMode !== 'none'
-
-  // Body max-height: limits scrollable area when card is manually resized
-  const bodyMaxH = (manualHeight && !isFolded)
-    ? manualHeight - APPROX_HEADER_H - RESIZE_HANDLE_H
-    : null
 
   const handleFlip = () => {
     if (isFolded) setIsFolded(false)
@@ -140,12 +124,20 @@ export function CardShell({
   const handleResizeStart = (e: React.MouseEvent) => {
     e.preventDefault()
     const startY = e.clientY
-    // outerRef sits outside all transforms — offsetHeight is always reliable
     const startHeight = manualHeight ?? (outerRef.current?.offsetHeight ?? MIN_HEIGHT)
 
+    // Ceiling = content's natural height + measured chrome (header + handle).
+    // faceRef.offsetHeight - bodyRef.clientHeight gives the exact chrome from the
+    // DOM, so the ceiling is accurate regardless of header font size or padding.
+    // bodyRef.scrollHeight is the full content height (reliable even when clipped).
+    const faceH    = faceRef.current?.offsetHeight ?? startHeight
+    const bodyH    = bodyRef.current?.clientHeight ?? 0
+    const contentH = bodyRef.current?.scrollHeight ?? 0
+    const maxHeight = faceH - bodyH + contentH
+
     const onMove = (ev: MouseEvent) => {
-      const delta = ev.clientY - startY
-      setManualHeight(Math.max(MIN_HEIGHT, Math.round(startHeight + delta)))
+      const raw = startHeight + (ev.clientY - startY)
+      setManualHeight(Math.round(Math.max(MIN_HEIGHT, Math.min(raw, maxHeight))))
     }
 
     const onUp = () => {
@@ -157,11 +149,36 @@ export function CardShell({
     window.addEventListener('mouseup', onUp)
   }
 
+  const isTransient = cardType === 'transient'
+  const backDark = isCardHeaderDark(cardType, processSubtype)
+  const backHeaderBg = getCardHeaderBg(cardType, processSubtype)
+  const backHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0.5rem 0.625rem',
+    borderBottom: `1px solid ${backDark ? 'rgba(0,0,0,0.18)' : 'var(--color-border-primary)'}`,
+    background: backHeaderBg,
+    borderRadius: 'var(--border-radius-md) var(--border-radius-md) 0 0',
+    minHeight: '2.25rem',
+    flexShrink: 0,
+  }
+  const backLabelStyle: React.CSSProperties = {
+    fontFamily: 'var(--font-sans)',
+    fontSize: '0.625rem',
+    fontWeight: 700,
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: backDark ? 'rgba(255,255,255,0.55)' : 'var(--color-text-tertiary)',
+  }
+
   const faceStyle: React.CSSProperties = {
-    background: 'var(--color-background-secondary)',
-    border: '2px solid var(--color-text-secondary)',
+    background: isTransient ? 'transparent' : 'var(--color-background-secondary)',
+    border: isTransient
+      ? '1.5px dashed var(--color-border-primary)'
+      : '2px solid var(--color-text-secondary)',
     borderRadius: 'var(--border-radius-md)',
-    boxShadow: isDragging ? 'none' : 'var(--shadow-card)',
+    boxShadow: (isDragging || isTransient) ? 'none' : 'var(--shadow-card)',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
@@ -189,18 +206,18 @@ export function CardShell({
       >
         {/* ── Front face ─────────────────────────────────────────── */}
         <div
+          ref={faceRef}
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            // Explicit height when manually resized (and not folded)
             height: (!isFolded && manualHeight) ? `${manualHeight}px` : undefined,
-            // Min-height from token when not folded and not manually sized
             minHeight: (isFolded || manualHeight) ? undefined : 'var(--card-min-height)',
             ...faceStyle,
           }}
         >
           <CardHeader
             cardType={cardType}
+            processSubtype={processSubtype}
             typeLabel={typeLabel}
             title={title}
             onTitleChange={onTitleChange}
@@ -216,91 +233,103 @@ export function CardShell({
             onClose={onClose}
           />
 
-          {/* Body — fold animation + optional scroll cap */}
-          <motion.div
-            animate={{ height: isFolded ? 0 : 'auto' }}
-            initial={false}
-            transition={{ type: 'spring', stiffness: 400, damping: 40 }}
+          {/*
+            Body — CSS grid fold.
+            Animates grid-template-rows (0fr ↔ 1fr) via a native CSS transition.
+            This runs without any per-frame JavaScript, so it stays smooth even
+            with rich card content and many sibling cards in the stream.
+            The inner div carries bodyRef so clientHeight/scrollHeight measurements
+            for the resize ceiling are unaffected.
+          */}
+          <div
             style={{
-              // overflow: auto when resized (enables scroll), hidden otherwise (clip fold)
-              overflow: bodyMaxH ? 'auto' : 'hidden',
-              maxHeight: bodyMaxH ?? undefined,
-              // flex:1 fills remaining space when front face has explicit height
+              display: 'grid',
+              gridTemplateRows: isFolded ? '0fr' : '1fr',
+              transition: 'grid-template-rows 0.2s ease',
               flex: (!isFolded && manualHeight) ? 1 : undefined,
               minHeight: (!isFolded && manualHeight) ? 0 : undefined,
             }}
           >
-            <div style={{ padding: '0.75rem' }}>
-              {front}
-            </div>
-
-            {/* Edit bar */}
-            {isEditing && (
-              <div style={{
-                borderTop: '1px solid var(--color-border-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                padding: '0.3rem 0.5rem 0.3rem 0.625rem',
-                background: 'var(--color-background-tertiary)',
-              }}>
-                <input
-                  autoFocus
-                  value={editText}
-                  onChange={e => setEditText(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') handleWand()
-                    if (e.key === 'Escape') { setIsEditing(false); setEditText('') }
-                  }}
-                  placeholder="Describe a change…"
-                  style={{
-                    flex: 1,
-                    background: 'transparent',
-                    border: 'none',
-                    outline: 'none',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: '0.75rem',
-                    color: 'var(--color-text-primary)',
-                    minWidth: 0,
-                  }}
-                />
-                <button
-                  onClick={handleWand}
-                  disabled={wandLoading || !editText.trim()}
-                  title="Ask AI"
-                  style={{
-                    display: 'flex', alignItems: 'center',
-                    background: 'none', border: 'none',
-                    padding: '0.125rem', flexShrink: 0,
-                    cursor: editText.trim() && !wandLoading ? 'pointer' : 'default',
-                    color: editText.trim() && !wandLoading
-                      ? 'var(--color-brand-amber)'
-                      : 'var(--color-text-tertiary)',
-                    transition: 'color 0.1s',
-                  }}
-                >
-                  <MagicWand size={14} weight="bold" />
-                </button>
-                <div style={{ width: 1, height: 12, background: 'var(--color-border-primary)', flexShrink: 0 }} />
-                <button
-                  onClick={() => { setFlipMode('edit'); setIsEditing(false) }}
-                  title="Edit fields manually"
-                  style={{
-                    display: 'flex', alignItems: 'center',
-                    background: 'none', border: 'none',
-                    padding: '0.125rem', flexShrink: 0,
-                    cursor: 'pointer',
-                    color: 'var(--color-text-tertiary)',
-                    transition: 'color 0.1s',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-secondary)')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-tertiary)')}
-                >
-                  <SlidersHorizontal size={14} weight="bold" />
-                </button>
+            <div
+              ref={bodyRef}
+              style={{
+                // minHeight:0 is required — without it 0fr can't fully collapse.
+                minHeight: 0,
+                overflow: (manualHeight && !isFolded) ? 'auto' : 'hidden',
+              }}
+            >
+              <div style={{ padding: '0.75rem' }}>
+                {front}
               </div>
-            )}
-          </motion.div>
+
+              {/* Edit bar */}
+              {isEditing && (
+                <div style={{
+                  borderTop: '1px solid var(--color-border-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.25rem',
+                  padding: '0.3rem 0.5rem 0.3rem 0.625rem',
+                  background: 'var(--color-background-tertiary)',
+                }}>
+                  <input
+                    autoFocus
+                    value={editText}
+                    onChange={e => setEditText(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') handleWand()
+                      if (e.key === 'Escape') { setIsEditing(false); setEditText('') }
+                    }}
+                    placeholder="Describe a change…"
+                    style={{
+                      flex: 1,
+                      background: 'transparent',
+                      border: 'none',
+                      outline: 'none',
+                      fontFamily: 'var(--font-sans)',
+                      fontSize: '0.75rem',
+                      color: 'var(--color-text-primary)',
+                      minWidth: 0,
+                    }}
+                  />
+                  <button
+                    onClick={handleWand}
+                    disabled={wandLoading || !editText.trim()}
+                    title="Ask AI"
+                    style={{
+                      display: 'flex', alignItems: 'center',
+                      background: 'none', border: 'none',
+                      padding: '0.125rem', flexShrink: 0,
+                      cursor: editText.trim() && !wandLoading ? 'pointer' : 'default',
+                      color: editText.trim() && !wandLoading
+                        ? 'var(--color-brand-amber)'
+                        : 'var(--color-text-tertiary)',
+                      transition: 'color 0.1s',
+                    }}
+                  >
+                    <MagicWand size={14} weight="bold" />
+                  </button>
+                  <div style={{ width: 1, height: 12, background: 'var(--color-border-primary)', flexShrink: 0 }} />
+                  <button
+                    onClick={() => { setFlipMode('edit'); setIsEditing(false) }}
+                    title="Edit fields manually"
+                    style={{
+                      display: 'flex', alignItems: 'center',
+                      background: 'none', border: 'none',
+                      padding: '0.125rem', flexShrink: 0,
+                      cursor: 'pointer',
+                      color: 'var(--color-text-tertiary)',
+                      transition: 'color 0.1s',
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-secondary)')}
+                    onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-tertiary)')}
+                  >
+                    <SlidersHorizontal size={14} weight="bold" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Resize handle — outside fold animation, always at bottom */}
           {!isFolded && <ResizeHandle onMouseDown={handleResizeStart} />}
@@ -318,9 +347,9 @@ export function CardShell({
         }}>
           {flipMode === 'edit' ? (
             <>
-              <div style={BACK_HEADER_STYLE}>
-                <span style={BACK_LABEL_STYLE}>Configure</span>
-                <BackFlipBtn onClick={() => setFlipMode('none')}>Done</BackFlipBtn>
+              <div style={backHeaderStyle}>
+                <span style={backLabelStyle}>Configure</span>
+                <BackFlipBtn onClick={() => setFlipMode('none')} dark={backDark}>Done</BackFlipBtn>
               </div>
               <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '0.75rem' }}>
                 {editFields ?? (
@@ -337,9 +366,9 @@ export function CardShell({
             </>
           ) : (
             <>
-              <div style={BACK_HEADER_STYLE}>
-                <span style={BACK_LABEL_STYLE}>{title || 'Untitled'}</span>
-                <BackFlipBtn onClick={() => setFlipMode('none')}>Back</BackFlipBtn>
+              <div style={backHeaderStyle}>
+                <span style={backLabelStyle}>{title || 'Untitled'}</span>
+                <BackFlipBtn onClick={() => setFlipMode('none')} dark={backDark}>Back</BackFlipBtn>
               </div>
               <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
                 {back}

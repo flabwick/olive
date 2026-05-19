@@ -4,6 +4,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import type { Card } from '../../../../llm/contracts/card.types'
 import { ContentCard, ContainerCard, ProcessCard, TransientCard } from '@/features/cards'
 import { useCardHighlight } from '../hooks/useCardHighlight'
+import { useBoardStore } from '@/stores/board.store'
 
 interface StreamCardProps {
   card: Card
@@ -23,15 +24,17 @@ export function StreamCard({
     animateLayoutChanges: () => false,
   })
   const highlighted = useCardHighlight()
+  const { removeCard } = useBoardStore()
 
   const dragHandleProps: React.HTMLAttributes<HTMLDivElement> = { ...attributes, ...listeners }
+  const onClose = () => removeCard(card.id)
 
   const inner = ((): React.ReactElement => {
     switch (card.type) {
-      case 'content':   return <ContentCard   card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} />
-      case 'container': return <ContainerCard card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} />
-      case 'process':   return <ProcessCard   card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} />
-      case 'transient': return <TransientCard card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} />
+      case 'content':   return <ContentCard   card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} onClose={onClose} />
+      case 'container': return <ContainerCard card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} onClose={onClose} />
+      case 'process':   return <ProcessCard   card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} onClose={onClose} />
+      case 'transient': return <TransientCard card={card} dragHandleProps={dragHandleProps} isDragging={isDragging} onClose={onClose} />
     }
   })()
 

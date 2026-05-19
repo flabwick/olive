@@ -295,6 +295,47 @@ DECISIONS.md has a D002 entry documenting the dnd-kit + virtual scroll approach 
 
 ---
 
+## Inter-phase — CardShell improvements
+Date: 2026-05-19  
+Branch: phase3
+
+Post-Phase-4 improvements to `CardShell` and related components. Not part of any numbered phase — applied on top of the Phase 4 baseline before Phase 5 begins.
+
+### Changes
+
+**1. Card header redesign (three-zone layout + type colors)**
+- `CardHeader` reorganised into three zones: left (drag handle + fold caret), center (type badge + title), right (flip · edit · run pill/save · close).
+- Run action becomes a labelled pill button for process cards; save stays an icon for content cards.
+- Per-card-type header background via `--color-header-*` tokens and `getCardHeaderBg()` helper. Dark variant (make/save/compare) inverts chrome to warm-cream.
+- Close (X) button wired: `StreamCard` now passes `onClose={() => removeCard(card.id)}` to all four card types.
+- See D004.
+
+**2. Resize ceiling + handle positioning**
+- Resize ceiling computed from DOM (`faceRef.offsetHeight − bodyRef.clientHeight + bodyRef.scrollHeight`) — no approximation constant. Hard clamp: `Math.max(MIN_HEIGHT, Math.min(raw, maxHeight))`.
+- `APPROX_HEADER_H`, `bodyMaxH`, and rubber-band resist logic all removed.
+- Resize handle indicator bar `position: absolute; bottom: 3px` — stays visually anchored at card bottom edge regardless of content height.
+- See D005.
+
+**3. Fold animation performance**
+- Replaced Framer Motion `animate={{ height }}` (per-frame JS layout reflow) with CSS `grid-template-rows: 0fr/1fr` transition (compositor-only, zero JS per frame).
+- `minHeight: 0` on the inner grid child is a required invariant for full collapse.
+- See D003.
+
+### Modified files
+
+| File | Change |
+|---|---|
+| `src/styles/tokens.css` | Added 8 `--color-header-*` tokens |
+| `src/primitives/card-shell/CardHeader.tsx` | Three-zone layout, type color helpers, RunPill, close button |
+| `src/primitives/card-shell/CardShell.tsx` | DOM-measured resize ceiling, CSS grid fold, back-face header parity |
+| `src/features/cards/process/ProcessCard.tsx` | Passes `processSubtype={card.primitive}` to CardShell |
+| `src/features/stream/components/StreamCard.tsx` | Wires `onClose={() => removeCard(card.id)}` for all card types |
+| `src/dev/entries/card-shell.tsx` | Updated playground: all 6 process variants, close/fold/resize demos |
+| `llm/COMPONENTS.md` | Updated CardShell, CardHeader, StreamCard entries |
+| `llm/DECISIONS.md` | Added D003, D004, D005 |
+
+---
+
 ## Phase 5 — Board Layout
 
 **Status:** Planned  

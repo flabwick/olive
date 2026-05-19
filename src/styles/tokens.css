@@ -56,6 +56,16 @@
   --card-width: 360px;
   --card-min-height: 120px;
   --container-card-width: 520px;
+
+  /* Card header backgrounds — one per card type / process primitive */
+  --color-header-content:   #faf9f7;   /* parchment/cream — neutral, no accent */
+  --color-header-container: #c9bea3;   /* warm oak */
+  --color-header-get:       #a8c5c0;   /* muted teal */
+  --color-header-make:      #3a1e40;   /* deep aubergine */
+  --color-header-check:     #c0c5ad;   /* dusty sage */
+  --color-header-save:      #8a2e18;   /* oxblood / warm terracotta */
+  --color-header-compare:   #3d3830;   /* warm charcoal */
+  --color-header-split:     #d6ccba;   /* muted clay / raw linen offset */
 }
 
 /* Dark mode: deferred to Phase 10.
